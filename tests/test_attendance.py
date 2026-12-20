@@ -40,3 +40,20 @@ def test_cli_error():
     result = CliRunner().invoke(app, ["attendance", "--attended", "5", "--total", "0"])
     assert result.exit_code == 1
     assert "greater than 0" in result.output
+
+
+def test_cli_singular_class():
+    result = CliRunner().invoke(
+        app, ["attendance", "--attended", "16", "--total", "19"]
+    )
+    assert result.exit_code == 0
+    assert "next 1 class" in result.output
+    assert "next 1 classes" not in result.output
+
+
+def test_cli_at_or_above():
+    result = CliRunner().invoke(
+        app, ["attendance", "--attended", "17", "--total", "20"]
+    )
+    assert result.exit_code == 0
+    assert "at or above" in result.output
