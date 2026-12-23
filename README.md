@@ -10,6 +10,36 @@ Small, useful terminal utilities for RVCE students, built by students as part of
 | `rvce attendance --attended 32 --total 42 --target 85` | Tells you how many classes you need to reach a target | Ready |
 | `rvce contests --upcoming` | Lists upcoming programming contests | Not built yet |
 
+## Usage
+
+### Calculate your CGPA
+
+Use `--sgpa` and provide one SGPA value for each semester:
+
+```bash
+rvce cgpa --sgpa 8.4 9.1 8.7 8.9
+```
+
+Output:
+
+```text
+CGPA: 8.78
+```
+
+### Check your attendance
+
+Give the number of classes attended and held so far, plus your target percentage:
+
+```bash
+rvce attendance --attended 32 --total 42 --target 85
+```
+
+Output:
+
+```text
+Current: 76.2%  |  You need to attend the next 25 classes to reach 85%.
+```
+
 ## Quick start
 
 You need Python 3.10 or newer.
