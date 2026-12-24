@@ -1,5 +1,6 @@
 """Check your attendance and how many classes you need to reach a target."""
 
+import json
 import math
 from fractions import Fraction
 
@@ -34,6 +35,7 @@ def attendance(
     attended: int = typer.Option(..., help="Classes you attended."),
     total: int = typer.Option(..., help="Classes held so far."),
     target: int = typer.Option(85, help="Attendance percentage you want."),
+    json_output: bool = typer.Option(False, "--json", help="Output result as JSON."),
 ):
     """Check your attendance against a target percentage.
 
@@ -43,6 +45,20 @@ def attendance(
         needed = classes_needed(attended, total, target)
     except ValueError as e:
         fail(str(e))
+
+    if json_output:
+        typer.echo(
+            json.dumps(
+                {
+                    "attended": attended,
+                    "total": total,
+                    "target": target,
+                    "current_percent": round(attended / total * 100, 1),
+                    "classes_needed": needed,
+                }
+            )
+        )
+        return
 
     current = f"Current: [bold]{attended / total:.1%}[/bold]  |  "
     if needed == 0:
