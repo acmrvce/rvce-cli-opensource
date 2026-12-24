@@ -35,7 +35,10 @@ def attendance(
     total: int = typer.Option(..., help="Classes held so far."),
     target: int = typer.Option(85, help="Attendance percentage you want."),
 ):
-    """Check your attendance against a target percentage."""
+    """Check your attendance against a target percentage.
+
+    Example: rvce attendance --attended 32 --total 42 --target 85
+    """
     try:
         needed = classes_needed(attended, total, target)
     except ValueError as e:

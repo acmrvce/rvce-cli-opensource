@@ -1,4 +1,5 @@
 import pytest
+from rich.text import Text
 from typer.testing import CliRunner
 
 from rvce_cli.commands.attendance import classes_needed
@@ -65,3 +66,13 @@ def test_cli_shows_margin_above_target():
     )
     assert result.exit_code == 0
     assert "10.2% above 85%" in result.output
+
+
+def test_help_shows_example():
+    result = CliRunner().invoke(app, ["attendance", "--help"])
+    assert result.exit_code == 0
+    # CI forces coloured output, which can split option names with colour codes.
+    output = Text.from_ansi(result.output).plain
+    # Check word by word, because help text wraps in narrow terminals.
+    for word in ("Example:", "--attended", "32", "--total", "42", "--target", "85"):
+        assert word in output
