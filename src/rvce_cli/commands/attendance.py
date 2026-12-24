@@ -43,7 +43,11 @@ def attendance(
 
     current = f"Current: [bold]{attended / total:.1%}[/bold]  |  "
     if needed == 0:
-        print(current + f"[green]You are at or above {target}%.[/green]")
+        margin = round((attended / total) * 100 - target, 1)
+        if margin > 0:
+            print(current + f"[green]You are {margin}% above {target}%.[/green]")
+        else:
+            print(current + f"[green]You are at or above {target}%.[/green]")
     else:
         noun = "class" if needed == 1 else "classes"
         print(

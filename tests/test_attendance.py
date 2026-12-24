@@ -57,3 +57,11 @@ def test_cli_at_or_above():
     )
     assert result.exit_code == 0
     assert "at or above" in result.output
+
+
+def test_cli_shows_margin_above_target():
+    result = CliRunner().invoke(
+        app, ["attendance", "--attended", "40", "--total", "42"]
+    )
+    assert result.exit_code == 0
+    assert "10.2% above 85%" in result.output
