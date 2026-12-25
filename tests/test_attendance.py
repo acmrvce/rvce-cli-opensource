@@ -156,3 +156,30 @@ def test_cli_invalid_inputs(args, expected):
     result = CliRunner().invoke(app, ["attendance", *args])
     assert result.exit_code == 1
     assert expected in result.output
+
+
+@pytest.mark.parametrize(
+    "attended,total,target,expected",
+    [
+        (8499, 10000, 85, 84.9),
+        (32, 42, 85, 76.2),
+        (17, 20, 85, 85.0),
+        (74999, 100000, 75, 74.9),
+    ],
+)
+def test_current_percent_near_target(attended, total, target, expected):
+    args = [
+        "attendance",
+        "--attended",
+        str(attended),
+        "--total",
+        str(total),
+        "--target",
+        str(target),
+    ]
+    runner = CliRunner()
+    human = runner.invoke(app, args)
+    data = runner.invoke(app, [*args, "--json"])
+    assert human.exit_code == data.exit_code == 0
+    assert f"Current: {expected}%" in Text.from_ansi(human.output).plain
+    assert json.loads(data.output)["current_percent"] == expected
