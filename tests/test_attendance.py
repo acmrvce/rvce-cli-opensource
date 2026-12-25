@@ -76,3 +76,14 @@ def test_help_shows_example():
     # Check word by word, because help text wraps in narrow terminals.
     for word in ("Example:", "--attended", "32", "--total", "42", "--target", "85"):
         assert word in output
+
+
+def test_range_default():
+    runner = CliRunner()
+    result = runner.invoke(app, ["attendance", "--help"])
+    assert result.exit_code == 0
+    cleaned = " ".join(result.output.replace("│", " ").split())
+    assert (
+        "Attendance percentage you want.Range:0-100 (inclusive). Default value=85"
+        in cleaned
+    )
