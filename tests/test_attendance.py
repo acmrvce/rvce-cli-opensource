@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from rich.text import Text
 from typer.testing import CliRunner
@@ -87,3 +89,47 @@ def test_range_default():
         "Attendance percentage you want.Range:0-100 (inclusive). Default value=85"
         in cleaned
     )
+def test_cli_json():
+    result = CliRunner().invoke(
+        app,
+        [
+            "attendance",
+            "--attended",
+            "32",
+            "--total",
+            "42",
+            "--target",
+            "85",
+            "--json",
+        ],
+    )
+    assert result.exit_code == 0
+    assert json.loads(result.output) == {
+        "attended": 32,
+        "total": 42,
+        "target": 85,
+        "current_percent": 76.2,
+        "classes_needed": 25,
+    }
+
+
+def test_cli_json_default_target():
+    result = CliRunner().invoke(
+        app, ["attendance", "--attended", "17", "--total", "20", "--json"]
+    )
+    assert result.exit_code == 0
+    assert json.loads(result.output) == {
+        "attended": 17,
+        "total": 20,
+        "target": 85,
+        "current_percent": 85.0,
+        "classes_needed": 0,
+    }
+
+
+def test_cli_json_error():
+    result = CliRunner().invoke(
+        app, ["attendance", "--attended", "5", "--total", "0", "--json"]
+    )
+    assert result.exit_code == 1
+    assert "greater than 0" in result.output
