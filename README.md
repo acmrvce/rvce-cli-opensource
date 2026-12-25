@@ -8,7 +8,7 @@ Small, useful terminal utilities for RVCE students, built by students as part of
 |---|---|---|
 | `rvce cgpa --sgpa 8.4 9.1 8.7 8.9` | Calculates your CGPA from semester SGPAs | Ready |
 | `rvce attendance --attended 32 --total 42 --target 85` | Tells you how many classes you need to reach a target | Ready |
-| `rvce contests --upcoming` | Lists upcoming programming contests | Not built yet |
+| `rvce contests --upcoming` | Lists upcoming Codeforces contests | Ready |
 
 ## Usage
 
@@ -39,6 +39,16 @@ Output:
 ```text
 Current: 76.2%  |  You need to attend the next 25 classes to reach 85%.
 ```
+
+### Find upcoming Codeforces contests
+
+```bash
+rvce contests --upcoming
+```
+
+The table lists scheduled contests in order of start time, with the date and
+time in IST, duration, and time until each contest starts. `Starts In` uses
+your computer's clock. Run the command again to refresh the countdown.
 
 ## Quick start
 
