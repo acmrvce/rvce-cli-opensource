@@ -76,3 +76,26 @@ def test_help_shows_example():
     # Check word by word, because help text wraps in narrow terminals.
     for word in ("Example:", "--attended", "32", "--total", "42", "--target", "85"):
         assert word in output
+
+
+@pytest.mark.parametrize(
+    "args, expected",
+    [
+        (
+            ["--attended", "50", "--total", "42"],
+            "Attended classes must be between 0 and the total",
+        ),
+        (
+            ["--attended", "5", "--total", "10", "--target", "0"],
+            "Target must be between 1 and 100",
+        ),
+        (
+            ["--attended", "5", "--total", "10", "--target", "101"],
+            "Target must be between 1 and 100",
+        ),
+    ],
+)
+def test_cli_invalid_inputs(args, expected):
+    result = CliRunner().invoke(app, ["attendance", *args])
+    assert result.exit_code == 1
+    assert expected in result.output
