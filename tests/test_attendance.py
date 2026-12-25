@@ -78,6 +78,7 @@ def test_help_shows_example():
         assert word in output
 
 
+
 @pytest.mark.parametrize(
     "args, expected",
     [
