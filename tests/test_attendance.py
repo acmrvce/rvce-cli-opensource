@@ -133,3 +133,26 @@ def test_cli_json_error():
     )
     assert result.exit_code == 1
     assert "greater than 0" in result.output
+
+
+@pytest.mark.parametrize(
+    "args, expected",
+    [
+        (
+            ["--attended", "50", "--total", "42"],
+            "Attended classes must be between 0 and the total",
+        ),
+        (
+            ["--attended", "5", "--total", "10", "--target", "0"],
+            "Target must be between 1 and 100",
+        ),
+        (
+            ["--attended", "5", "--total", "10", "--target", "101"],
+            "Target must be between 1 and 100",
+        ),
+    ],
+)
+def test_cli_invalid_inputs(args, expected):
+    result = CliRunner().invoke(app, ["attendance", *args])
+    assert result.exit_code == 1
+    assert expected in result.output
