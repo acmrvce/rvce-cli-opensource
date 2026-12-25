@@ -5,6 +5,7 @@ logic (`calculate_cgpa`) is a plain function, separate from the CLI wrapper
 (`cgpa`), which makes the logic easy to test.
 """
 
+import json
 from decimal import ROUND_HALF_UP, Decimal
 
 import typer
@@ -33,9 +34,14 @@ def calculate_cgpa(sgpas: list[float]) -> Decimal:
 def cgpa(
     values: list[float] = typer.Argument(..., help="SGPA of each semester."),
     sgpa: bool = typer.Option(False, "--sgpa", help="Treat the values as SGPAs."),
+    json_output: bool = typer.Option(False, "--json", help="Output result as JSON."),
 ):
     """Calculate your CGPA. Example: rvce cgpa --sgpa 8.4 9.1 8.7 8.9"""
     try:
-        print(f"CGPA: [bold green]{calculate_cgpa(values)}[/bold green]")
+        result = calculate_cgpa(values)
+        if json_output:
+            typer.echo(json.dumps({"cgpa": str(result)}))
+            return
+        print(f"CGPA: [bold green]{result}[/bold green]")
     except ValueError as e:
         fail(str(e))

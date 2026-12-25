@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from typer.testing import CliRunner
 
@@ -45,5 +47,27 @@ def test_cli_rejects_non_finite_values(bad_value):
 
 def test_cli_error():
     result = CliRunner().invoke(app, ["cgpa", "--sgpa", "11"])
+    assert result.exit_code == 1
+    assert "between 0 and 10" in result.output
+
+
+@pytest.mark.parametrize(
+    "args, expected",
+    [
+        (["cgpa", "--sgpa", "8", "9", "--json"], {"cgpa": "8.50"}),
+        (
+            ["cgpa", "--sgpa", "8.4", "9.1", "8.7", "8.9", "--json"],
+            {"cgpa": "8.78"},
+        ),
+    ],
+)
+def test_cli_json(args, expected):
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 0
+    assert json.loads(result.output) == expected
+
+
+def test_cli_json_error():
+    result = CliRunner().invoke(app, ["cgpa", "--sgpa", "11", "--json"])
     assert result.exit_code == 1
     assert "between 0 and 10" in result.output
