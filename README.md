@@ -53,7 +53,7 @@ source .venv/bin/activate          # macOS / Linux / WSL
 # source .venv/Scripts/activate    # Windows (Git Bash)
 # .venv\Scripts\Activate.ps1       # Windows (PowerShell)
 
-pip install -e ".[dev]"
+python -m pip install -e ".[dev]"
 
 rvce --help
 pytest
