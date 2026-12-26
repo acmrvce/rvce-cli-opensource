@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from rich.text import Text
 from typer.testing import CliRunner
@@ -60,6 +62,15 @@ def test_cli_at_or_above():
     assert "at or above" in result.output
 
 
+def test_cli_just_above_target_rounds_margin_to_zero():
+    result = CliRunner().invoke(
+        app, ["attendance", "--attended", "8501", "--total", "10000"]
+    )
+    assert result.exit_code == 0
+    assert "at or above" in result.output
+    assert "0.0%" not in result.output
+
+
 def test_cli_shows_margin_above_target():
     result = CliRunner().invoke(
         app, ["attendance", "--attended", "40", "--total", "42"]
@@ -88,3 +99,97 @@ def test_range_default():
         "Attendance percentage you want. Range: 1-100 (inclusive). Default: 85."
         in cleaned
     )
+def test_cli_json():
+    result = CliRunner().invoke(
+        app,
+        [
+            "attendance",
+            "--attended",
+            "32",
+            "--total",
+            "42",
+            "--target",
+            "85",
+            "--json",
+        ],
+    )
+    assert result.exit_code == 0
+    assert json.loads(result.output) == {
+        "attended": 32,
+        "total": 42,
+        "target": 85,
+        "current_percent": 76.2,
+        "classes_needed": 25,
+    }
+
+
+def test_cli_json_default_target():
+    result = CliRunner().invoke(
+        app, ["attendance", "--attended", "17", "--total", "20", "--json"]
+    )
+    assert result.exit_code == 0
+    assert json.loads(result.output) == {
+        "attended": 17,
+        "total": 20,
+        "target": 85,
+        "current_percent": 85.0,
+        "classes_needed": 0,
+    }
+
+
+def test_cli_json_error():
+    result = CliRunner().invoke(
+        app, ["attendance", "--attended", "5", "--total", "0", "--json"]
+    )
+    assert result.exit_code == 1
+    assert "greater than 0" in result.output
+
+
+@pytest.mark.parametrize(
+    "args, expected",
+    [
+        (
+            ["--attended", "50", "--total", "42"],
+            "Attended classes must be between 0 and the total",
+        ),
+        (
+            ["--attended", "5", "--total", "10", "--target", "0"],
+            "Target must be between 1 and 100",
+        ),
+        (
+            ["--attended", "5", "--total", "10", "--target", "101"],
+            "Target must be between 1 and 100",
+        ),
+    ],
+)
+def test_cli_invalid_inputs(args, expected):
+    result = CliRunner().invoke(app, ["attendance", *args])
+    assert result.exit_code == 1
+    assert expected in result.output
+
+
+@pytest.mark.parametrize(
+    "attended,total,target,expected",
+    [
+        (8499, 10000, 85, 84.9),
+        (32, 42, 85, 76.2),
+        (17, 20, 85, 85.0),
+        (74999, 100000, 75, 74.9),
+    ],
+)
+def test_current_percent_near_target(attended, total, target, expected):
+    args = [
+        "attendance",
+        "--attended",
+        str(attended),
+        "--total",
+        str(total),
+        "--target",
+        str(target),
+    ]
+    runner = CliRunner()
+    human = runner.invoke(app, args)
+    data = runner.invoke(app, [*args, "--json"])
+    assert human.exit_code == data.exit_code == 0
+    assert f"Current: {expected}%" in Text.from_ansi(human.output).plain
+    assert json.loads(data.output)["current_percent"] == expected
