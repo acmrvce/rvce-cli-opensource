@@ -30,7 +30,7 @@ git remote add upstream https://github.com/acmrvce/rvce-cli-opensource.git
 
 python -m venv .venv
 source .venv/bin/activate   # see the README for Windows
-pip install -e ".[dev]"
+python -m pip install -e ".[dev]"
 ```
 
 ## For every contribution
