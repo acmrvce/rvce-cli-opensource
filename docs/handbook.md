@@ -76,8 +76,13 @@ $ rvce attendance --attended 32 --total 42 --target 85
 Current: 76.2%  |  You need to attend the next 25 classes to reach 85%.
 
 $ rvce contests --upcoming
-Codeforces Round 990 (Div. 2)   Sat 20:05 IST
-LeetCode Weekly 430             Sun 08:00 IST
+                        Upcoming Codeforces Contests
+┌───────────────────────────────┬────────────────────┬──────────┬───────────┐
+│ Contest                       │ Start (IST)        │ Duration │ Starts In │
+├───────────────────────────────┼────────────────────┼──────────┼───────────┤
+│ Codeforces Round 990 (Div. 2) │ 10 Nov 2024, 20:05 │ 2h       │ 2d 4h 12m │
+│ Codeforces Round 991 (Div. 3) │ 17 Nov 2024, 20:05 │ 2h 15m   │ 9d 4h 12m │
+└───────────────────────────────┴────────────────────┴──────────┴───────────┘
 ```
 
 ## Why a CLI?
@@ -86,7 +91,7 @@ LeetCode Weekly 430             Sun 08:00 IST
 
 - **Easy to test.** Commands take input and print output, which makes automated testing straightforward.
 
-- **Real distribution.** It is published to PyPI, so anyone can run pip install rvce-cli.
+- **Real distribution.** It will be published to PyPI with the v1.0 release, so anyone can run `pip install rvce-cli`.
 
 ## Tech stack
 
