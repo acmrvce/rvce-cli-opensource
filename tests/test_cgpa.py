@@ -9,7 +9,12 @@ from rvce_cli.main import app
 
 @pytest.mark.parametrize(
     "sgpas, expected",
-    [([8.4, 9.1, 8.7, 8.9], "8.78"), ([9.0], "9.00"), ([0, 10], "5.00")],
+    [
+        ([8.4, 9.1, 8.7, 8.9], "8.78"),
+        ([9.0], "9.00"),
+        ([0, 10], "5.00"),
+        ([8.7, 8.75], "8.73"),
+    ],
 )
 def test_calculate_cgpa(sgpas, expected):
     assert str(calculate_cgpa(sgpas)) == expected
