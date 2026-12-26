@@ -34,13 +34,16 @@ def classes_needed(attended: int, total: int, target: int) -> int:
 def attendance(
     attended: int = typer.Option(..., help="Classes you attended."),
     total: int = typer.Option(..., help="Classes held so far."),
-    target: int = typer.Option(85, help="Attendance percentage you want."),
+    target: int = typer.Option(
+        85,
+        help=("Attendance percentage you want. Range: 1-100 (inclusive). Default: 85."),
+    ),
     json_output: bool = typer.Option(False, "--json", help="Output result as JSON."),
 ):
     """Check your attendance against a target percentage.
 
-    Example: rvce attendance --attended 32 --total 42 --target 85
-    """
+    Example: rvce attendance --attended 32 --total 42 --target 85"""
+
     try:
         needed = classes_needed(attended, total, target)
     except ValueError as e:
