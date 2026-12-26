@@ -82,8 +82,9 @@ def test_range_default():
     runner = CliRunner()
     result = runner.invoke(app, ["attendance", "--help"])
     assert result.exit_code == 0
-    cleaned = " ".join(result.output.replace("│", " ").split())
+    plain = Text.from_ansi(result.output).plain
+    cleaned = " ".join(plain.replace("│", " ").split())
     assert (
-        "Attendance percentage you want.Range:0-100 (inclusive). Default value=85"
+        "Attendance percentage you want. Range: 1-100 (inclusive). Default: 85."
         in cleaned
     )
