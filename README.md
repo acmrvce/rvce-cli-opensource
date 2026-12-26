@@ -77,6 +77,20 @@ New to open source? Start here:
 2. Follow [CONTRIBUTING.md](CONTRIBUTING.md) to set up and open your first PR.
 3. Pick a `good first issue` from the [issues tab](https://github.com/acmrvce/rvce-cli-opensource/issues).
 
+### Browse open issues
+
+These links filter GitHub's issues list live:
+
+| Category | Who it's for | Link |
+|---|---|---|
+| 🟢 Starter (unclaimed) | First-time contributors | [View open](https://github.com/acmrvce/rvce-cli-opensource/issues?q=is:issue+is:open+no:assignee+label:%22%F0%9F%9F%A2+Starter%22) |
+| 🟡 Feature (unclaimed) | New self-contained commands | [View open](https://github.com/acmrvce/rvce-cli-opensource/issues?q=is:issue+is:open+no:assignee+label:%22%F0%9F%9F%A1+Feature%22) |
+| 🟠 Advanced (unclaimed) | APIs, files, or caching | [View open](https://github.com/acmrvce/rvce-cli-opensource/issues?q=is:issue+is:open+no:assignee+label:%22%F0%9F%9F%A0+Advanced%22) |
+| 🔴 Core | Shared infrastructure | [View open](https://github.com/acmrvce/rvce-cli-opensource/issues?q=is:issue+is:open+label:%22%F0%9F%94%B4+Core%22) |
+| `needs-discussion` | Design open — comment before coding | [View open](https://github.com/acmrvce/rvce-cli-opensource/issues?q=is:issue+is:open+label:needs-discussion) |
+| All open issues | Everything still to be solved | [View open](https://github.com/acmrvce/rvce-cli-opensource/issues?q=is:issue+is:open) |
+| Closed issues | Completed work | [View closed](https://github.com/acmrvce/rvce-cli-opensource/issues?q=is:issue+is:closed) |
+
 Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
