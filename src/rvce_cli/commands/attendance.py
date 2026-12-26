@@ -38,7 +38,6 @@ def attendance(
         85,
         help=("Attendance percentage you want. Range: 1-100 (inclusive). Default: 85."),
     ),
-   
     json_output: bool = typer.Option(False, "--json", help="Output result as JSON."),
 ):
     """Check your attendance against a target percentage.

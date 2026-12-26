@@ -99,6 +99,8 @@ def test_range_default():
         "Attendance percentage you want. Range: 1-100 (inclusive). Default: 85."
         in cleaned
     )
+
+
 def test_cli_json():
     result = CliRunner().invoke(
         app,
