@@ -7,6 +7,7 @@ Small, useful terminal utilities for RVCE students, built by students as part of
 | Command | What it does | Status |
 |---|---|---|
 | `rvce cgpa --sgpa 8.4 9.1 8.7 8.9` | Calculates your CGPA from semester SGPAs | Ready |
+| `rvce weighted-cgpa --sem 8.4:20 --sem 9.1:24` | Calculates your CGPA weighted by semester credits | Ready |
 | `rvce attendance --attended 32 --total 42 --target 85` | Tells you how many classes you need to reach a target | Ready |
 | `rvce contests --upcoming` | Lists upcoming Codeforces contests | Ready |
 
@@ -24,6 +25,21 @@ Output:
 
 ```text
 CGPA: 8.78
+```
+
+### Calculate your credit-weighted CGPA
+
+Repeat `--sem` once for each semester, providing its SGPA and total credits as
+`SGPA:credits`:
+
+```bash
+rvce weighted-cgpa --sem 8.4:20 --sem 9.1:24
+```
+
+Output:
+
+```text
+Weighted CGPA: 8.78
 ```
 
 ### Check your attendance
