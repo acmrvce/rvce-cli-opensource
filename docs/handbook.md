@@ -186,10 +186,9 @@ git remote -v        # should show both origin and upstream
 
 ```bash
 python -m venv .venv
-# macOS / Linux / WSL:
-source .venv/bin/activate
-# Windows (PowerShell):
-.venv\Scripts\Activate.ps1
+source .venv/bin/activate          # macOS / Linux / WSL
+# source .venv/Scripts/activate    # Windows (Git Bash)
+# .venv\Scripts\Activate.ps1       # Windows (PowerShell)
 
 pip install -e ".[dev]"
 ```
