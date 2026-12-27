@@ -36,21 +36,22 @@ python -m pip install -e ".[dev]"
 ## For every contribution
 
 1. Find an issue and comment `/claim`. Wait until it is assigned to you.
-2. Branch from the latest main:
+2. Add a line describing your change under the appropriate section in `CHANGELOG.md` (`Added`, `Fixed`, or `Changed`).
+3. Branch from the latest main:
    ```bash
    git checkout main
    git pull upstream main
    git checkout -b feat/42-short-description
    ```
-3. Write your code **and tests**.
-4. Run the same checks CI runs:
+4. Write your code **and tests**.
+5. Run the same checks CI runs:
    ```bash
    ruff format .
    ruff check .
    pytest
    ```
-5. Commit using Conventional Commits: `feat: add gpa-to-percentage command (#42)`.
-6. Push, open a PR, fill in the template and write `Closes #42`.
+6. Commit using Conventional Commits: `feat: add gpa-to-percentage command (#42)`.
+7. Push, open a PR, fill in the template and write `Closes #42`.
 
 ## Adding a new command
 

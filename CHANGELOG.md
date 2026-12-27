@@ -10,3 +10,7 @@ This project uses [semantic versioning](https://semver.org).
 - `rvce cgpa` command
 - `rvce attendance` command
 - Placeholder for `rvce contests`
+
+### Fixed
+
+### Changed
