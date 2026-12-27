@@ -418,6 +418,8 @@ Here is a complete example of a 🟡 Feature issue, so you can see what a finish
 import typer
 from rich import print
 
+from rvce_cli.core.formatting import fail
+
 app = typer.Typer()
 
 
@@ -434,11 +436,12 @@ def gpa2pct(cgpa: float = typer.Argument(..., help="Your CGPA, e.g. 8.6")):
     try:
         print(f"[bold green]{to_percentage(cgpa)}%[/bold green]")
     except ValueError as e:
-        print(f"[red]Error:[/red] {e}")
-        raise typer.Exit(code=1)
+        fail(str(e))
 ```
 
 Notice the pattern: the **logic** (to_percentage) is a plain function, separate from the **CLI wrapper** (gpa2pct). This makes the logic easy to test.
+
+Use the shared `fail()` helper for errors: it prints the message and exits with status code 1, matching the other commands.
 
 ## The tests: tests/test_gpa2pct.py
 
