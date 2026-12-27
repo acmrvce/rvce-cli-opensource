@@ -486,7 +486,7 @@ $ rvce gpa2pct 11
 Error: CGPA must be between 0 and 10
 ```
 
-# 11. Troubleshooting Common Git Problems
+# 11. Troubleshooting Common Problems
 
 ## "My branch is out of date with main"
 
@@ -521,6 +521,52 @@ VS Code highlights conflicts and offers "Accept Current / Incoming / Both" butto
 - Lint failure: run ruff format . and ruff check . --fix, then commit.
 
 - Test failure: run pytest -v locally to see which test failed. Check for files you forgot to git add.
+
+## "ruff, pytest or rvce says command not found"
+
+Almost always, your virtual environment is not active. When it is, your terminal prompt starts with (.venv). If it does not, activate it from the project folder:
+
+```bash
+# macOS / Linux / WSL:
+source .venv/bin/activate
+# Windows (PowerShell):
+.venv\Scripts\Activate.ps1
+# Windows (Command Prompt):
+.venv\Scripts\activate.bat
+```
+
+On Windows, if PowerShell says running scripts is disabled, run this once and try again:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+You need to activate the venv every time you open a new terminal.
+
+If the venv is active and rvce is still not found, the editable install is missing or went into a different Python. Re-run it:
+
+```bash
+python -m pip install -e ".[dev]"
+rvce --help
+```
+
+## "ruff format and ruff check keep failing"
+
+They are two different checks, and CI runs both.
+
+- ruff format fixes layout (spacing, quotes, line breaks). CI runs ruff format --check, which fails if ruff format . would change anything.
+
+- ruff check finds lint problems such as unused imports. ruff check . --fix repairs many of them, but some must be fixed by hand.
+
+To clean everything up before you commit:
+
+```bash
+ruff format .
+ruff check . --fix
+pytest
+```
+
+If ruff check still reports errors, read each message (it shows the file and line) and fix those by hand.
 
 ## "I committed to main by mistake"
 
