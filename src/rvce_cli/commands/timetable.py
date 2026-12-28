@@ -1,0 +1,235 @@
+"""Export a weekly class timetable to an iCalendar file."""
+
+import csv
+from dataclasses import dataclass  # Generates the timetable record's initializer.
+from datetime import date, datetime, time, timedelta
+from datetime import timezone  # Fixed UTC offset for timestamps and recurrence end.
+from pathlib import Path  # Represents the CSV path and opens the input file.
+from uuid import uuid4  # Generates unique IDs required for calendar events.
+from zoneinfo import ZoneInfo  # Loads named timezone rules such as Asia/Kolkata.
+
+import typer
+
+from rvce_cli.core.formatting import fail
+
+app = typer.Typer()
+IST = ZoneInfo("Asia/Kolkata")  # Named IST zone, not just a fixed +05:30 offset.
+REQUIRED_COLUMNS = ("day", "start", "end", "subject", "room")
+WEEKDAYS = {
+    name.casefold(): index
+    for index, names in enumerate(
+        (
+            ("mon", "monday"),
+            ("tue", "tuesday"),
+            ("wed", "wednesday"),
+            ("thu", "thursday"),
+            ("fri", "friday"),
+            ("sat", "saturday"),
+            ("sun", "sunday"),
+        )
+    )
+    for name in names
+}
+
+
+@dataclass(frozen=True)
+class ClassSession:
+    weekday: int
+    start: time
+    end: time
+    subject: str
+    room: str
+
+
+# Handles error handling for bad time formats in the CSV file.
+def _parse_time(value: str | None, column: str, row_number: int) -> time:
+    if value is None:
+        raise ValueError(f"CSV row {row_number}: missing {column} time.")
+    value = value.strip()
+    try:
+        parsed = datetime.strptime(value, "%H:%M").time()
+    except ValueError:
+        raise ValueError(
+            f"CSV row {row_number}: {column} must use 24-hour HH:MM format."
+        ) from None
+    if parsed.strftime("%H:%M") != value:
+        raise ValueError(
+            f"CSV row {row_number}: {column} must use 24-hour HH:MM format."
+        )
+    return parsed
+
+
+def read_timetable(csv_path: Path) -> list[ClassSession]:
+    """Read weekly class entries from the shared timetable CSV."""
+    with csv_path.open(encoding="utf-8-sig", newline="") as csv_file:
+        reader = csv.DictReader(csv_file)
+        headers = reader.fieldnames
+        if not headers:
+            raise ValueError("The timetable CSV is empty.")
+        if len(headers) != len(set(headers)):
+            raise ValueError("The timetable CSV contains duplicate column names.")
+        missing = [column for column in REQUIRED_COLUMNS if column not in headers]
+        if missing:
+            raise ValueError(
+                f"The timetable CSV is missing required columns: {', '.join(missing)}."
+            )
+
+        # The main reading loop starts here
+        classes = []
+        for row_number, row in enumerate(reader, start=2):
+            if None in row:
+                raise ValueError(f"CSV row {row_number}: too many columns.")
+            if all(not value or not value.strip() for value in row.values()):
+                continue
+
+            day_value = row.get("day")
+            weekday = WEEKDAYS.get(day_value.strip().casefold()) if day_value else None
+            if weekday is None:
+                raise ValueError(
+                    f"CSV row {row_number}: day must be a weekday such as Mon."
+                )
+
+            start = _parse_time(row.get("start"), "start", row_number)
+            end = _parse_time(row.get("end"), "end", row_number)
+            if end <= start:
+                raise ValueError(
+                    f"CSV row {row_number}: end time must be after start time."
+                )
+
+            subject = row.get("subject")
+            room = row.get("room")
+            if subject is None or room is None:
+                raise ValueError(
+                    f"CSV row {row_number}: subject and room are required."
+                )
+            classes.append(
+                ClassSession(weekday, start, end, subject.strip(), room.strip())
+            )
+
+    if not classes:
+        raise ValueError("The timetable CSV contains no class entries.")
+    return classes
+
+
+def first_date_on_or_after(weekday: int, from_date: date) -> date:
+    """Return the first date on or after from_date for a Monday=0 weekday."""
+    return from_date + timedelta(days=(weekday - from_date.weekday()) % 7)
+
+
+def build_timetable_ics(
+    classes: list[ClassSession], from_date: date, until_date: date
+) -> bytes:
+    """Build weekly recurring iCalendar events for the requested date range."""
+    from icalendar import Calendar, Event, Timezone
+
+    if until_date < from_date:  # end before start error handling
+        raise ValueError("--until must be on or after --from.")
+
+    calendar = Calendar()
+    # The below line tells the calender what software produced the calendar data and its
+    # purpose.
+    calendar.add("prodid", "-//RVCE CLI//Timetable//EN")
+    # In this case, it indicates that the calendar was generated by the RVCE CLI tool
+    #  and is intended for use with timetables.
+
+    # The below line specifies the version of the iCalendar standard being used.
+    calendar.add("version", "2.0")
+    # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    calendar.add_component(
+        Timezone.from_tzinfo(IST, first_date=from_date, last_date=until_date)
+    )
+    until_utc = datetime.combine(
+        # Here time.max is used to represent the latest possible time of day (23:59:59)
+        # for the until_date.
+        # replace(microsecond=0) zeros microseconds because ICS timestamps use seconds.
+        # tzinfo=IST marks this time as local IST before conversion to UTC.
+        until_date,
+        time.max.replace(microsecond=0),
+        tzinfo=IST,
+    ).astimezone(timezone.utc)
+    # main loop for adding events to the calendar.
+    # In each iteration, it calculates the first date for the class session on or
+    # after the from_date.
+    # If that date is after the until_date, it skips to the next class session.
+    # Otherwise, it creates an Event object with the class session's details and
+    # adds it to the calendar.
+    # The event is set to recur weekly until the until_utc date.
+    for class_session in classes:
+        first_date = first_date_on_or_after(class_session.weekday, from_date)
+        if first_date > until_date:
+            continue
+
+        event = Event()
+        event.add("uid", f"{uuid4()}@rvce-cli")
+        event.add("dtstamp", datetime.now(timezone.utc))
+        event.add("summary", class_session.subject)
+        event.add("location", class_session.room)
+        event.add(
+            "dtstart",
+            datetime.combine(first_date, class_session.start, tzinfo=IST),
+        )
+        event.add(
+            "dtend",
+            datetime.combine(first_date, class_session.end, tzinfo=IST),
+        )
+        event.add("rrule", {"freq": "weekly", "until": until_utc})
+        calendar.add_component(event)
+
+    return calendar.to_ical()
+
+
+def _parse_date(value: str, option: str) -> date:
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError:
+        raise ValueError(f"{option} must use YYYY-MM-DD format.") from None
+    if parsed.isoformat() != value:
+        raise ValueError(f"{option} must use YYYY-MM-DD format.")
+    return parsed
+
+
+@app.command()
+def timetable(
+    csv_path: Path = typer.Argument(..., help="CSV file containing weekly classes."),
+    from_date: str = typer.Option(
+        ..., "--from", help="First date to include, in YYYY-MM-DD format."
+    ),
+    until_date: str = typer.Option(
+        ..., "--until", help="Last date to include, in YYYY-MM-DD format."
+    ),
+    output: Path = typer.Option(
+        Path("timetable.ics"), "--output", help="Path for the generated ICS file."
+    ),
+    force: bool = typer.Option(
+        False, "--force", help="Overwrite the output file if it already exists."
+    ),
+) -> None:
+    """Create one weekly recurring calendar event for each timetable row."""
+    try:
+        first_day = _parse_date(from_date, "--from")
+        last_day = _parse_date(until_date, "--until")
+        if last_day < first_day:
+            raise ValueError("--until must be on or after --from.")
+    except ValueError as error:
+        fail(str(error))
+
+    if csv_path.resolve() == output.resolve():
+        fail("The output file must not be the same as the input CSV.")
+    if output.exists() and not force:
+        fail(f"{output} already exists. Use --force to overwrite it.")
+
+    try:
+        classes = read_timetable(csv_path)
+        calendar_data = build_timetable_ics(classes, first_day, last_day)
+    except (OSError, UnicodeError, csv.Error, ValueError) as error:
+        fail(str(error))
+
+    try:
+        with output.open("wb" if force else "xb") as output_file:
+            output_file.write(calendar_data)
+    except FileExistsError:
+        fail(f"{output} already exists. Use --force to overwrite it.")
+    except OSError as error:
+        fail(f"Could not write {output}: {error}")
+
+    typer.echo(f"Wrote {output}")
