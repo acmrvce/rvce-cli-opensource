@@ -110,9 +110,7 @@ def read_timetable(csv_path: Path) -> list[ClassSession]:
                 raise ValueError(
                     f"CSV row {row_number}: subject and room are required."
                 )
-            classes.append(
-                ClassSession(weekday, start, end, subject, room)
-            )
+            classes.append(ClassSession(weekday, start, end, subject, room))
 
     if not classes:
         raise ValueError("The timetable CSV contains no class entries.")
@@ -129,9 +127,7 @@ def _validate_date_range(from_date: date, until_date: date) -> None:
     if until_date < from_date:
         raise ValueError("--until must be on or after --from.")
     if until_date > MAX_UNTIL_DATE:
-        raise ValueError(
-            f"--until must be on or before {MAX_UNTIL_DATE.isoformat()}."
-        )
+        raise ValueError(f"--until must be on or before {MAX_UNTIL_DATE.isoformat()}.")
 
 
 def build_timetable_ics(
@@ -175,6 +171,7 @@ def build_timetable_ics(
         calendar.add_component(event)
 
     return calendar.to_ical()
+
 
 def _parse_date(value: str, option: str) -> date:
     try:
