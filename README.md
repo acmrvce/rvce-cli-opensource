@@ -8,6 +8,7 @@ Small, useful terminal utilities for RVCE students, built by students as part of
 |---|---|---|
 | `rvce cgpa --sgpa 8.4 9.1 8.7 8.9` | Calculates your CGPA from semester SGPAs | Ready |
 | `rvce attendance --attended 32 --total 42 --target 85` | Tells you how many classes you need to reach a target | Ready |
+| `rvce bunk --attended 40 --total 42 --target 85` | Tells you how many classes you can miss and stay on target | Ready |
 | `rvce contests --upcoming` | Lists upcoming Codeforces contests | Ready |
 
 ## Usage
