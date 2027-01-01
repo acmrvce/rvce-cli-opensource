@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "ACM RVCE" }]
-dependencies = ["typer>=0.15", "rich>=13"]
+dependencies = ["typer>=0.15", "rich>=13", "icalendar>=6"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.8"]

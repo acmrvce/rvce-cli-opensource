@@ -12,6 +12,7 @@ from rich import print
 from rich.table import Table
 from rich.text import Text
 
+from rvce_cli.core.cache import get_cached, set_cached
 from rvce_cli.core.formatting import fail
 
 app = typer.Typer()
@@ -20,6 +21,8 @@ EPOCH_IST = datetime.fromtimestamp(0, IST)
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 MAX_UPCOMING = 512
 MAX_NAME_LENGTH = 256
+CONTESTS_CACHE_KEY = "contests:codeforces"
+CONTESTS_CACHE_TTL = 1800
 
 
 class Contest(NamedTuple):
@@ -84,9 +87,39 @@ def format_duration(seconds: int, *, countdown: bool = False) -> str:
     return " ".join(f"{value}{unit}" for value, unit in parts if value) or "0s"
 
 
+def _load_cached_contests(raw: object, now: int) -> list[Contest] | None:
+    if not isinstance(raw, list) or len(raw) > MAX_UPCOMING:
+        return None
+    selected: list[Contest] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            return None
+        name = item.get("name")
+        start = item.get("start")
+        duration = item.get("duration")
+        if (
+            not isinstance(name, str)
+            or len(name) > MAX_NAME_LENGTH
+            or type(start) is not int
+            or type(duration) is not int
+            or not 0 < duration < 2**31
+        ):
+            return None
+        clean_name = "".join(c if c.isprintable() else " " for c in name).strip()
+        if not clean_name:
+            return None
+        if start > now:
+            selected.append(Contest(clean_name, start, duration))
+    selected.sort(key=lambda contest: contest.start)
+    return selected
+
+
 @app.command()
 def contests(
     upcoming: bool = typer.Option(False, "--upcoming", help="Show upcoming contests."),
+    no_cache: bool = typer.Option(
+        False, "--no-cache", help="Bypass the cache and fetch fresh contests."
+    ),
 ) -> None:
     """List Codeforces contests with start times in IST."""
     if not upcoming:
@@ -98,9 +131,30 @@ def contests(
         table.add_column(header, overflow="fold")
 
     try:
-        records = fetch_contests()
         now = int(time())
-        for contest in upcoming_contests(records, now):
+
+        def clock() -> float:
+            return float(now)
+
+        contest_list: list[Contest] | None = None
+        if not no_cache:
+            cached = get_cached(CONTESTS_CACHE_KEY, CONTESTS_CACHE_TTL, now=clock)
+            if cached is not None:
+                contest_list = _load_cached_contests(cached, now)
+
+        if contest_list is None:
+            records = fetch_contests()
+            contest_list = upcoming_contests(records, now)
+            set_cached(
+                CONTESTS_CACHE_KEY,
+                [
+                    {"name": c.name, "start": c.start, "duration": c.duration}
+                    for c in contest_list
+                ],
+                now=clock,
+            )
+
+        for contest in contest_list:
             start = EPOCH_IST + timedelta(seconds=contest.start)
             table.add_row(
                 Text(contest.name),

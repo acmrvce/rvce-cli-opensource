@@ -11,3 +11,7 @@ This project uses [semantic versioning](https://semver.org).
 - `rvce attendance` command
 - `rvce bunk` command
 - Placeholder for `rvce contests`
+
+### Fixed
+
+### Changed

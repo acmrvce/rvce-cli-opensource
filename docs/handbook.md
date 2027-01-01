@@ -76,8 +76,13 @@ $ rvce attendance --attended 32 --total 42 --target 85
 Current: 76.2%  |  You need to attend the next 25 classes to reach 85%.
 
 $ rvce contests --upcoming
-Codeforces Round 990 (Div. 2)   Sat 20:05 IST
-LeetCode Weekly 430             Sun 08:00 IST
+                        Upcoming Codeforces Contests
+┌───────────────────────────────┬────────────────────┬──────────┬───────────┐
+│ Contest                       │ Start (IST)        │ Duration │ Starts In │
+├───────────────────────────────┼────────────────────┼──────────┼───────────┤
+│ Codeforces Round 990 (Div. 2) │ 10 Nov 2024, 20:05 │ 2h       │ 2d 4h 12m │
+│ Codeforces Round 991 (Div. 3) │ 17 Nov 2024, 20:05 │ 2h 15m   │ 9d 4h 12m │
+└───────────────────────────────┴────────────────────┴──────────┴───────────┘
 ```
 
 ## Why a CLI?
@@ -86,7 +91,7 @@ LeetCode Weekly 430             Sun 08:00 IST
 
 - **Easy to test.** Commands take input and print output, which makes automated testing straightforward.
 
-- **Real distribution.** It is published to PyPI, so anyone can run pip install rvce-cli.
+- **Real distribution.** It will be published to PyPI with the v1.0 release, so anyone can run `pip install rvce-cli`.
 
 ## Tech stack
 
@@ -186,10 +191,9 @@ git remote -v        # should show both origin and upstream
 
 ```bash
 python -m venv .venv
-# macOS / Linux / WSL:
-source .venv/bin/activate
-# Windows (PowerShell):
-.venv\Scripts\Activate.ps1
+source .venv/bin/activate          # macOS / Linux / WSL
+# source .venv/Scripts/activate    # Windows (Git Bash)
+# .venv\Scripts\Activate.ps1       # Windows (PowerShell)
 
 pip install -e ".[dev]"
 ```
@@ -418,6 +422,8 @@ Here is a complete example of a 🟡 Feature issue, so you can see what a finish
 import typer
 from rich import print
 
+from rvce_cli.core.formatting import fail
+
 app = typer.Typer()
 
 
@@ -434,11 +440,12 @@ def gpa2pct(cgpa: float = typer.Argument(..., help="Your CGPA, e.g. 8.6")):
     try:
         print(f"[bold green]{to_percentage(cgpa)}%[/bold green]")
     except ValueError as e:
-        print(f"[red]Error:[/red] {e}")
-        raise typer.Exit(code=1)
+        fail(str(e))
 ```
 
 Notice the pattern: the **logic** (to_percentage) is a plain function, separate from the **CLI wrapper** (gpa2pct). This makes the logic easy to test.
+
+Use the shared `fail()` helper for errors: it prints the message and exits with status code 1, matching the other commands.
 
 ## The tests: tests/test_gpa2pct.py
 
@@ -479,7 +486,7 @@ $ rvce gpa2pct 11
 Error: CGPA must be between 0 and 10
 ```
 
-# 11. Troubleshooting Common Git Problems
+# 11. Troubleshooting Common Problems
 
 ## "My branch is out of date with main"
 
@@ -514,6 +521,52 @@ VS Code highlights conflicts and offers "Accept Current / Incoming / Both" butto
 - Lint failure: run ruff format . and ruff check . --fix, then commit.
 
 - Test failure: run pytest -v locally to see which test failed. Check for files you forgot to git add.
+
+## "ruff, pytest or rvce says command not found"
+
+Almost always, your virtual environment is not active. When it is, your terminal prompt starts with (.venv). If it does not, activate it from the project folder:
+
+```bash
+# macOS / Linux / WSL:
+source .venv/bin/activate
+# Windows (PowerShell):
+.venv\Scripts\Activate.ps1
+# Windows (Command Prompt):
+.venv\Scripts\activate.bat
+```
+
+On Windows, if PowerShell says running scripts is disabled, run this once and try again:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+You need to activate the venv every time you open a new terminal.
+
+If the venv is active and rvce is still not found, the editable install is missing or went into a different Python. Re-run it:
+
+```bash
+python -m pip install -e ".[dev]"
+rvce --help
+```
+
+## "ruff format and ruff check keep failing"
+
+They are two different checks, and CI runs both.
+
+- ruff format fixes layout (spacing, quotes, line breaks). CI runs ruff format --check, which fails if ruff format . would change anything.
+
+- ruff check finds lint problems such as unused imports. ruff check . --fix repairs many of them, but some must be fixed by hand.
+
+To clean everything up before you commit:
+
+```bash
+ruff format .
+ruff check . --fix
+pytest
+```
+
+If ruff check still reports errors, read each message (it shows the file and line) and fix those by hand.
 
 ## "I committed to main by mistake"
 

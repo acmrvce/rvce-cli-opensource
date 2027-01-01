@@ -45,6 +45,15 @@ def test_cli_error():
     assert "greater than 0" in result.output
 
 
+def test_cli_hundred_percent_no_longer_possible():
+    result = CliRunner().invoke(
+        app,
+        ["attendance", "--attended", "9", "--total", "10", "--target", "100"],
+    )
+    assert result.exit_code == 1
+    assert "no longer possible" in result.output
+
+
 def test_cli_singular_class():
     result = CliRunner().invoke(
         app, ["attendance", "--attended", "16", "--total", "19"]
@@ -87,6 +96,18 @@ def test_help_shows_example():
     # Check word by word, because help text wraps in narrow terminals.
     for word in ("Example:", "--attended", "32", "--total", "42", "--target", "85"):
         assert word in output
+
+
+def test_range_default():
+    runner = CliRunner()
+    result = runner.invoke(app, ["attendance", "--help"])
+    assert result.exit_code == 0
+    plain = Text.from_ansi(result.output).plain
+    cleaned = " ".join(plain.replace("│", " ").split())
+    assert (
+        "Attendance percentage you want. Range: 1-100 (inclusive). Default: 85."
+        in cleaned
+    )
 
 
 def test_cli_json():

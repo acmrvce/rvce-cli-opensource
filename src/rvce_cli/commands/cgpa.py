@@ -30,15 +30,24 @@ def calculate_cgpa(sgpas: list[float]) -> Decimal:
     return average.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
 
 
-@app.command()
+@app.command(context_settings={"ignore_unknown_options": True})
 def cgpa(
-    values: list[float] = typer.Argument(..., help="SGPA of each semester."),
+    ctx: typer.Context,
+    values: list[str] = typer.Argument(..., help="SGPA of each semester."),
     sgpa: bool = typer.Option(False, "--sgpa", help="Treat the values as SGPAs."),
     json_output: bool = typer.Option(False, "--json", help="Output result as JSON."),
 ):
     """Calculate your CGPA. Example: rvce cgpa --sgpa 8.4 9.1 8.7 8.9"""
+    parsed: list[float] = []
+    for raw in values:
+        try:
+            parsed.append(float(raw))
+        except ValueError:
+            if raw.startswith("-"):
+                ctx.fail(f"No such option: {raw}")
+            ctx.fail(f"Invalid value for 'VALUES...': {raw!r} is not a valid float.")
     try:
-        result = calculate_cgpa(values)
+        result = calculate_cgpa(parsed)
         if json_output:
             typer.echo(json.dumps({"cgpa": str(result)}))
             return
