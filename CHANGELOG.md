@@ -6,6 +6,7 @@ This project uses [semantic versioning](https://semver.org).
 
 ### Added
 
+- Offline faculty lookup with source links and checked dates (#131; dataset pending verification).
 - `rvce todo` to track assignments with due dates and completion status (#50)
 - Project scaffold with automatic command discovery
 - `rvce cgpa` command
