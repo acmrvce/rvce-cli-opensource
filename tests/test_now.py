@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
+from rich.text import Text
 from typer.testing import CliRunner
 
 from rvce_cli.commands import now as now_command
@@ -11,6 +12,7 @@ from rvce_cli.commands.timetable import read_timetable
 from rvce_cli.main import app
 
 CSV_HEADER = "day,start,end,subject,room\n"
+
 
 @pytest.fixture
 def timetable_file(tmp_path: Path) -> Path:
@@ -122,4 +124,4 @@ def test_cli_missing_column(tmp_path):
 def test_cli_help():
     result = CliRunner().invoke(app, ["now", "--help"])
     assert result.exit_code == 0
-    assert "--file" in result.output
+    assert "--file" in Text.from_ansi(result.output).plain
