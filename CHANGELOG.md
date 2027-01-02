@@ -17,6 +17,7 @@ This project uses [semantic versioning](https://semver.org).
 - TOML config file support (`config.toml` / `RVCE_CLI_CONFIG`) for default command values (wired into `rvce attendance --target`)
 - `rvce now --file timetable.csv` shows the current and next class in IST (#141)
 - `rvce pomodoro` command for running work/break focus sessions
+- Shared packaged RVCE data loader (`rvce_cli.core.data`) with `rvce.edu.in` URL validation, staleness warnings, and data policy doc (`docs/rvce-data.md`)
 
 ### Fixed
 

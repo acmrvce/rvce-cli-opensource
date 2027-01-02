@@ -62,3 +62,5 @@ python -m pip install -e ".[dev]"
 That's it. `main.py` discovers the command automatically. Use [`cgpa.py`](src/rvce_cli/commands/cgpa.py) and [`test_cgpa.py`](tests/test_cgpa.py) as your reference.
 
 Changes to `core/` or `main.py` are Core issues and need maintainer discussion first.
+
+Commands that use data from `rvce.edu.in` must follow the [RVCE Website Data Policy](docs/rvce-data.md).
