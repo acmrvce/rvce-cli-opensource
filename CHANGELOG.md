@@ -15,6 +15,7 @@ This project uses [semantic versioning](https://semver.org).
 - Placeholder for `rvce contests`
 - Multi-site support (`--site codeforces|codechef|leetcode|all`) and a `Site` column for `rvce contests`
 - TOML config file support (`config.toml` / `RVCE_CLI_CONFIG`) for default command values (wired into `rvce attendance --target`)
+- `rvce now --file timetable.csv` shows the current and next class in IST (#141)
 - `rvce pomodoro` command for running work/break focus sessions
 
 ### Fixed
