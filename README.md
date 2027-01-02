@@ -10,8 +10,22 @@ Small, useful terminal utilities for RVCE students, built by students as part of
 | `rvce attendance --attended 32 --total 42 --target 85` | Tells you how many classes you need to reach a target | Ready |
 | `rvce bunk --attended 40 --total 42 --target 85` | Tells you how many classes you can miss and stay on target | Ready |
 | `rvce contests --upcoming` | Lists upcoming Codeforces contests | Ready |
+| `rvce pomodoro --work 25 --break 5 --rounds 4` | Runs a Pomodoro work/break countdown timer | Ready |
 
 ## Usage
+
+### Track assignments
+
+```bash
+rvce todo add "DBMS assignment" --due 2027-02-10
+rvce todo list
+rvce todo done 1
+```
+
+Tasks are sorted by due date, with overdue and due-today labels. Completed tasks
+remain visible and keep their IDs. Dates use `YYYY-MM-DD` and your local calendar
+date. Data is stored in `todo.json` under the platform's `rvce-cli` app-data folder,
+not the working directory. Invalid data is reported without overwriting the file.
 
 ### Calculate your CGPA
 
