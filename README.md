@@ -13,6 +13,19 @@ Small, useful terminal utilities for RVCE students, built by students as part of
 
 ## Usage
 
+### Track assignments
+
+```bash
+rvce todo add "DBMS assignment" --due 2027-02-10
+rvce todo list
+rvce todo done 1
+```
+
+Tasks are sorted by due date, with overdue and due-today labels. Completed tasks
+remain visible and keep their IDs. Dates use `YYYY-MM-DD` and your local calendar
+date. Data is stored in `todo.json` under the platform's `rvce-cli` app-data folder,
+not the working directory. Invalid data is reported without overwriting the file.
+
 ### Calculate your CGPA
 
 Use `--sgpa` and provide one SGPA value for each semester:

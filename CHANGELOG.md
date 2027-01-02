@@ -6,6 +6,7 @@ This project uses [semantic versioning](https://semver.org).
 
 ### Added
 
+- `rvce todo` to track assignments with due dates and completion status (#50)
 - Project scaffold with automatic command discovery
 - `rvce cgpa` command
 - `rvce attendance` command
