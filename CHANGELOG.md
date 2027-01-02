@@ -13,6 +13,7 @@ This project uses [semantic versioning](https://semver.org).
 - `rvce bunk` command
 - Placeholder for `rvce contests`
 - TOML config file support (`config.toml` / `RVCE_CLI_CONFIG`) for default command values (wired into `rvce attendance --target`)
+- `rvce pomodoro` command for running work/break focus sessions
 
 ### Fixed
 
