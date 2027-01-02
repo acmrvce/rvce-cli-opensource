@@ -12,7 +12,6 @@ from rvce_cli.main import app
 
 CSV_HEADER = "day,start,end,subject,room\n"
 
-
 @pytest.fixture
 def timetable_file(tmp_path: Path) -> Path:
     file = tmp_path / "timetable.csv"
