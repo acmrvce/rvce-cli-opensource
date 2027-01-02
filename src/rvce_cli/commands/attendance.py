@@ -7,6 +7,7 @@ from fractions import Fraction
 import typer
 from rich import print
 
+from rvce_cli.core.config import get_config_value
 from rvce_cli.core.formatting import fail
 
 app = typer.Typer()
@@ -34,8 +35,9 @@ def classes_needed(attended: int, total: int, target: int) -> int:
 def attendance(
     attended: int = typer.Option(..., help="Classes you attended."),
     total: int = typer.Option(..., help="Classes held so far."),
-    target: int = typer.Option(
-        85,
+    target: int | None = typer.Option(
+        None,
+        show_default=False,
         help=("Attendance percentage you want. Range: 1-100 (inclusive). Default: 85."),
     ),
     json_output: bool = typer.Option(False, "--json", help="Output result as JSON."),
@@ -43,6 +45,8 @@ def attendance(
     """Check your attendance against a target percentage.
 
     Example: rvce attendance --attended 32 --total 42 --target 85"""
+    if target is None:
+        target = get_config_value("attendance", "target", int, 85)
 
     try:
         needed = classes_needed(attended, total, target)
